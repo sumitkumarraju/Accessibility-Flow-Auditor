@@ -49,16 +49,46 @@ npx serve . -p 8899
 
 ## Project Structure
 
+```text
+accessibility-flow-auditor/
+├── LICENSE
+├── README.md
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+├── .gitignore
+├── preview.html
+├── src/
+│   ├── manifest.json
+│   ├── index.html
+│   ├── ui/
+│   │   ├── index.js
+│   │   └── tsconfig.json
+│   └── sandbox/
+│       ├── code.js
+│       └── tsconfig.json
+└── dist/
+    └── generated build output (ignored by git)
 ```
-src/
-├── manifest.json           # Add-on manifest (Express API v1, experimentalApis)
-├── index.html              # UI panel (dark theme, collapsible cards)
-├── ui/
-│   └── index.js            # UI logic: rendering, events, speech, export
-└── sandbox/
-    └── code.js             # Document sandbox: parsing, traps, contrast, reorder
-preview.html                # Standalone preview with mock data
-```
+
+### File Guide
+
+- `LICENSE`: MIT license for the repository
+- `README.md`: setup, architecture, deployment, and feature documentation
+- `package.json`: scripts and project metadata
+- `package-lock.json`: locked dependency tree for reproducible installs
+- `tsconfig.json`: root TypeScript configuration from the Adobe scaffold
+- `.gitignore`: excludes build output, dependencies, caches, logs, and local env files
+- `preview.html`: standalone browser demo that simulates the add-on with mock audit data
+
+### Source Directory
+
+- `src/manifest.json`: Adobe Express add-on manifest and entry point configuration
+- `src/index.html`: add-on panel UI shell, styles, and DOM layout
+- `src/ui/index.js`: iframe-side logic for rendering audits, exporting reports, speech playback, AI toggle, and user interactions
+- `src/ui/tsconfig.json`: UI-specific TypeScript config from the scaffold
+- `src/sandbox/code.js`: document sandbox logic for scene traversal, accessibility trap detection, contrast auditing, fixes, reading-order reordering, and alt-text persistence
+- `src/sandbox/tsconfig.json`: sandbox-specific TypeScript config from the scaffold
 
 ## How It Works
 
