@@ -1,0 +1,23 @@
+{
+    "testId": "e9a7cdd3-76c8-447d-8bcc-c6debf4daa85",
+    "name": "Accessibility Flow Auditor",
+    "version": "1.0.0",
+    "manifestVersion": 2,
+    "requirements": {
+        "apps": [
+            {
+                "name": "Express",
+                "apiVersion": 1
+            }
+        ],
+        "experimentalApis": true
+    },
+    "entryPoints": [
+        {
+            "type": "panel",
+            "id": "panel1",
+            "main": "index.html",
+            "documentSandbox": "sandbox/code.js"
+        }
+    ]
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A11y Flow Auditor - Preview</title>
+    <style>
+        :root {
+            --bg: #1e1e1e; --surface: #2a2a2a; --surface2: #333; --border: #444;
+            --text: #e0e0e0; --text-muted: #999; --accent: #5258e4; --accent-hover: #4046c2;
+            --danger: #e05252; --warning: #e0a852; --success: #52c87e; --radius: 8px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 13px; background: var(--bg); color: var(--text);
+            line-height: 1.5; overflow-x: hidden; max-width: 380px; margin: 0 auto;
+        }
+        .app { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+        .header { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .header h1 { font-size: 15px; font-weight: 600; flex: 1; }
+        .header .badge { font-size: 11px; padding: 2px 8px; background: var(--accent); border-radius: 12px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border: none; border-radius: var(--radius); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+        .btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { background: var(--accent-hover); }
+        .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); } .btn-secondary:hover { background: var(--border); }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; } .btn-sm { padding: 4px 10px; font-size: 11px; } .btn-block { width: 100%; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+        .card-header { padding: 10px 12px; background: var(--surface2); display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+        .card-header h2 { font-size: 13px; font-weight: 600; flex: 1; }
+        .card-header .count { font-size: 11px; padding: 1px 7px; background: var(--bg); border-radius: 10px; }
+        .card-header .arrow { transition: transform 0.2s; } .card-header.collapsed .arrow { transform: rotate(-90deg); }
+        .card-body { padding: 12px; } .card-body.hidden { display: none; }
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .stat { background: var(--bg); border-radius: var(--radius); padding: 10px; text-align: center; }
+        .stat-value { font-size: 22px; font-weight: 700; } .stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-value.issues { color: var(--danger); } .stat-value.ok { color: var(--success); }
+        .issue-list { display: flex; flex-direction: column; gap: 6px; }
+        .issue { background: var(--bg); border-radius: 6px; padding: 8px 10px; border-left: 3px solid var(--border); }
+        .issue.high { border-left-color: var(--danger); } .issue.medium { border-left-color: var(--warning); } .issue.low { border-left-color: var(--success); }
+        .issue-type { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+        .issue-detail { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .reading-order-list { display: flex; flex-direction: column; gap: 4px; }
+        .reading-item { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 6px; padding: 6px 10px; cursor: grab; user-select: none; }
+        .reading-item:active { cursor: grabbing; opacity: 0.7; }
+        .reading-item .order-num { font-size: 11px; font-weight: 700; color: var(--accent); min-width: 20px; text-align: center; }
+        .reading-item .text-preview { flex: 1; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .reading-item .drag-handle { color: var(--text-muted); }
+        .page-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+        .page-tab { padding: 4px 12px; border-radius: 14px; font-size: 11px; background: var(--surface2); border: 1px solid var(--border); cursor: pointer; white-space: nowrap; }
+        .page-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .alt-text-list { display: flex; flex-direction: column; gap: 8px; }
+        .alt-text-item { background: var(--bg); border-radius: 6px; padding: 8px 10px; }
+        .alt-text-item label { font-size: 11px; font-weight: 600; display: block; margin-bottom: 4px; }
+        .alt-text-item textarea { width: 100%; padding: 6px 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-family: inherit; font-size: 12px; resize: vertical; min-height: 40px; }
+        .alt-text-item .source { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+        .playback-controls { display: flex; align-items: center; gap: 8px; }
+        .playback-controls .speed-select { padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); font-size: 11px; }
+        .contrast-list { display: flex; flex-direction: column; gap: 6px; }
+        .contrast-item { background: var(--bg); border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+        .color-swatch { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border); flex-shrink: 0; }
+        .contrast-info { flex: 1; } .contrast-ratio { font-weight: 600; font-size: 12px; } .contrast-ratio.fail { color: var(--danger); }
+        .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+        .toggle-label { font-size: 12px; }
+        .toggle { position: relative; width: 36px; height: 20px; background: var(--surface2); border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+        .toggle.active { background: var(--accent); }
+        .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+        .toggle.active::after { transform: translateX(16px); }
+        .status-bar { font-size: 11px; color: var(--text-muted); text-align: center; padding-top: 8px; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+<div class="app" id="app">
+    <div class="header">
+        <h1>A11y Flow Auditor</h1>
+        <span class="badge" id="modeBadge">Path A</span>
+    </div>
+    <div class="actions">
+        <button class="btn btn-primary btn-block" id="runAudit">Run Flow Audit</button>
+    </div>
+
+    <!-- All sections start hidden, appear on audit -->
+    <div id="results" class="hidden">
+
+    <div class="card">
+        <div class="card-header" data-toggle="summary"><h2>Summary</h2><span class="arrow">&#9660;</span></div>
+        <div class="card-body" id="summaryBody">
+            <div class="summary-grid" id="summaryGrid"></div>
+        </div>
+    </div>
+    <div class="page-tabs" id="pageTabs"></div>
+
+    <div class="card">
+        <div class="card-header" data-toggle="issues"><h2>Issues</h2><span class="count" id="issueCount">0</span><span class="arrow">&#9660;</span></div>
+        <div class="card-body" id="issuesBody"><div class="issue-list" id="issueList"></div></div>
+    </div>
+
+    <div class="card">
+        <div class="card-header" data-toggle="reading"><h2>Reading Order</h2><span class="arrow">&#9660;</span></div>
+        <div class="card-body" id="readingBody">
+            <div class="reading-order-list" id="readingOrderList"></div>
+            <div style="margin-top:8px;"><button class="btn btn-secondary btn-sm" id="applyOrder">Apply Order</button></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header" data-toggle="reader"><h2>Screen Reader</h2><span class="arrow">&#9660;</span></div>
+        <div class="card-body" id="readerBody">
+            <div class="playback-controls">
+                <button class="btn btn-primary btn-sm" id="playBtn">Play</button>
+                <button class="btn btn-secondary btn-sm" id="pauseBtn" disabled>Pause</button>
+                <button class="btn btn-secondary btn-sm" id="stopBtn" disabled>Stop</button>
+                <select class="speed-select" id="speedSelect">
+                    <option value="0.7">Slow</option><option value="0.9" selected>Normal</option><option value="1.2">Fast</option>
+                </select>
+            </div>
+            <div id="readerStatus" style="margin-top:8px; font-size:11px; color:var(--text-muted);"></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header" data-toggle="alttext"><h2>Alt Text</h2><span class="count" id="altTextCount">0</span><span class="arrow">&#9660;</span></div>
+        <div class="card-body" id="alttextBody">
+            <div class="alt-text-list" id="altTextList"></div>
+            <div style="margin-top:8px;"><button class="btn btn-success btn-sm" id="saveAllAlt">Save All Alt Text</button></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header" data-toggle="contrast"><h2>Contrast</h2><span class="count" id="contrastCount">0</span><span class="arrow">&#9660;</span></div>
+        <div class="card-body" id="contrastBody">
+            <div class="contrast-list" id="contrastList"></div>
+            <div style="margin-top:8px;"><button class="btn btn-success btn-sm" id="fixContrast">Fix All Contrast</button></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header" data-toggle="export"><h2>Export Report</h2><span class="arrow">&#9660;</span></div>
+        <div class="card-body" id="exportBody">
+            <div class="actions">
+                <button class="btn btn-secondary btn-sm" id="exportPdf">Export PDF</button>
+                <button class="btn btn-secondary btn-sm" id="exportCsv">Export CSV</button>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- /results -->
+
+    <div class="card">
+        <div class="card-header" data-toggle="settings"><h2>Settings</h2><span class="arrow">&#9660;</span></div>
+        <div class="card-body hidden" id="settingsBody">
+            <div class="settings-row">
+                <span class="toggle-label">AI Alt-Text (Path B)</span>
+                <div class="toggle" id="aiToggle"></div>
+            </div>
+            <div id="aiSettings" style="display:none; margin-top:8px;">
+                <label style="font-size:11px;">Backend URL:</label>
+                <input type="text" id="aiUrl" placeholder="https://your-api.example.com/alt-text"
+                    style="width:100%; padding:4px 8px; border-radius:4px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-size:11px; margin-top:4px;">
+            </div>
+        </div>
+    </div>
+
+    <div class="status-bar" id="statusBar">Ready — Click "Run Flow Audit" to start</div>
+</div>
+
+<script>
+// ─── Mock data simulating what the sandbox would return ─────────────
+const MOCK_AUDIT = {
+    pages: [
+        {
+            pageIdx: 0, pageName: "Cover Slide", pageSize: { width: 1920, height: 1080 }, nodeCount: 8,
+            textNodes: [
+                { id: "t1", name: "Title", text: "Spring Collection 2026", bounds: { x: 100, y: 80, width: 600, height: 60 } },
+                { id: "t2", name: "Subtitle", text: "Fresh styles for the new season", bounds: { x: 100, y: 160, width: 500, height: 40 } },
+                { id: "t3", name: "CTA", text: "Shop Now - Limited Time", bounds: { x: 100, y: 900, width: 300, height: 40 } },
+                { id: "t4", name: "Legal", text: "Terms and conditions apply. See store for details.", bounds: { x: 100, y: 1000, width: 400, height: 20 } }
+            ],
+            imageNodes: [
+                { id: "img1", name: "hero-banner.jpg", bounds: { x: 0, y: 0, width: 1920, height: 700 }, storedAlt: null },
+                { id: "img2", name: "product-shot", bounds: { x: 800, y: 500, width: 400, height: 400 }, storedAlt: null },
+                { id: "img3", name: "icon-badge", bounds: { x: 50, y: 50, width: 40, height: 40 }, storedAlt: null }
+            ],
+            readingOrder: [
+                { id: "t1", name: "Title", text: "Spring Collection 2026", bounds: { x: 100, y: 80, width: 600, height: 60 } },
+                { id: "t2", name: "Subtitle", text: "Fresh styles for the new season", bounds: { x: 100, y: 160, width: 500, height: 40 } },
+                { id: "t3", name: "CTA", text: "Shop Now - Limited Time", bounds: { x: 100, y: 900, width: 300, height: 40 } },
+                { id: "t4", name: "Legal", text: "Terms and conditions apply. See store for details.", bounds: { x: 100, y: 1000, width: 400, height: 20 } }
+            ],
+            traps: [
+                { type: "imageBlocksText", severity: "high", textId: "t1", textName: "Title", imageId: "img1", imageName: "hero-banner.jpg", overlapPercent: 72 },
+                { type: "missingAltText", severity: "high", imageId: "img1", imageName: "hero-banner.jpg", message: 'Image "hero-banner.jpg" has no alt text' },
+                { type: "missingAltText", severity: "high", imageId: "img2", imageName: "product-shot", message: 'Image "product-shot" has no alt text' },
+                { type: "readingOrderAnomaly", severity: "medium", textId: "t3", textName: "CTA", message: 'Text "CTA" appears to break reading flow' },
+                { type: "imageBlocksText", severity: "low", textId: "t4", textName: "Legal", imageId: "img2", imageName: "product-shot", overlapPercent: 12 }
+            ]
+        },
+        {
+            pageIdx: 1, pageName: "Product Page", pageSize: { width: 1920, height: 1080 }, nodeCount: 6,
+            textNodes: [
+                { id: "t5", name: "ProductName", text: "Premium Linen Jacket", bounds: { x: 100, y: 100, width: 400, height: 50 } },
+                { id: "t6", name: "Price", text: "$129.00", bounds: { x: 100, y: 170, width: 200, height: 40 } },
+                { id: "t7", name: "Description", text: "Lightweight breathable linen jacket perfect for warm evenings", bounds: { x: 100, y: 230, width: 500, height: 60 } }
+            ],
+            imageNodes: [
+                { id: "img4", name: "jacket-photo.png", bounds: { x: 700, y: 50, width: 600, height: 800 }, storedAlt: null }
+            ],
+            readingOrder: [
+                { id: "t5", name: "ProductName", text: "Premium Linen Jacket", bounds: { x: 100, y: 100, width: 400, height: 50 } },
+                { id: "t6", name: "Price", text: "$129.00", bounds: { x: 100, y: 170, width: 200, height: 40 } },
+                { id: "t7", name: "Description", text: "Lightweight breathable linen jacket perfect for warm evenings", bounds: { x: 100, y: 230, width: 500, height: 60 } }
+            ],
+            traps: [
+                { type: "missingAltText", severity: "high", imageId: "img4", imageName: "jacket-photo.png", message: 'Image "jacket-photo.png" has no alt text' }
+            ]
+        }
+    ],
+    summary: { totalPages: 2, totalIssues: 6, totalTextNodes: 7, totalImageNodes: 4, imagesWithAlt: 0, wcagScore: 0 }
+};
+
+const MOCK_CONTRAST = [
+    { pageIdx: 0, nodeId: "t4", nodeName: "Legal (fine print)", currentRatio: 2.84, requiredRatio: 4.5, currentColor: { red: 0.66, green: 0.66, blue: 0.66 }, suggestedColor: { red: 0.33, green: 0.33, blue: 0.33 } },
+    { pageIdx: 0, nodeId: "t3", nodeName: "CTA button label", currentRatio: 3.12, requiredRatio: 4.5, currentColor: { red: 0.75, green: 0.75, blue: 0.94 }, suggestedColor: { red: 0.19, green: 0.19, blue: 0.63 } }
+];
+
+// ─── State ──────────────────────────────────────────────────────────
+let auditData = null, contrastIssues = [], currentPage = 0, aiEnabled = false;
+
+function recalcWCAGScore() {
+    if (!auditData) return 0;
+    const traps = auditData.pages.flatMap(p => p.traps);
+    let score = 100;
+    score -= traps.filter(t => t.severity === "high").length * 10;
+    score -= traps.filter(t => t.severity === "medium").length * 5;
+    score -= traps.filter(t => t.severity === "low").length * 2;
+    score -= contrastIssues.length * 8;
+    const total = auditData.summary.totalImageNodes;
+    if (total > 0) score -= Math.round((1 - (auditData.summary.imagesWithAlt || 0) / total) * 20);
+    return Math.max(0, Math.min(100, score));
+}
+
+function escapeHtml(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function rgbToHex(r,g,b) { if(r===undefined)return"#000"; const h=v=>Math.round(Math.min(1,Math.max(0,v))*255).toString(16).padStart(2,"0"); return`#${h(r)}${h(g)}${h(b)}`; }
+
+function suggestAltText(img, pageIdx, i) {
+    if (img.storedAlt) return { text: img.storedAlt, source: "Stored (AddOnData)" };
+    if (img.name && img.name.length > 0 && img.name.length < 125) return { text: img.name, source: "Layer name" };
+    if (img.bounds) { const a = img.bounds.width * img.bounds.height; if (a < 10000) return { text: "Decorative image", source: "Size heuristic (small)" }; }
+    return { text: `Content image ${i+1} on page ${pageIdx+1} — describe manually`, source: "Placeholder" };
+}
+
+// ─── Rendering ──────────────────────────────────────────────────────
+function setStatus(m) { document.getElementById("statusBar").textContent = m; }
+
+function render() {
+    if (!auditData) return;
+    document.getElementById("results").classList.remove("hidden");
+    const s = auditData.summary, score = recalcWCAGScore(), totalIssues = s.totalIssues + contrastIssues.length;
+    document.getElementById("summaryGrid").innerHTML = `
+        <div class="stat"><div class="stat-value">${s.totalPages}</div><div class="stat-label">Pages</div></div>
+        <div class="stat"><div class="stat-value ${totalIssues>0?'issues':'ok'}">${totalIssues}</div><div class="stat-label">Issues</div></div>
+        <div class="stat"><div class="stat-value">${s.totalTextNodes}</div><div class="stat-label">Text Nodes</div></div>
+        <div class="stat"><div class="stat-value">${s.totalImageNodes}</div><div class="stat-label">Images</div></div>
+        <div class="stat" style="grid-column:span 2;"><div class="stat-value ${score>=80?'ok':'issues'}">${score}/100</div><div class="stat-label">WCAG Score</div></div>`;
+
+    // Page tabs
+    const tabs = document.getElementById("pageTabs");
+    tabs.innerHTML = auditData.pages.map((p,i) => `<div class="page-tab ${i===currentPage?'active':''}" data-page="${i}">${p.pageName}</div>`).join("");
+    tabs.querySelectorAll(".page-tab").forEach(t => t.addEventListener("click", () => { currentPage=parseInt(t.dataset.page); render(); }));
+
+    renderPage(auditData.pages[currentPage]);
+    renderContrast();
+    setStatus(`Audit complete: ${totalIssues} issues | WCAG Score: ${score}/100`);
+}
+
+function renderPage(p) {
+    // Issues
+    const allIssues = [...p.traps, ...contrastIssues.filter(c=>c.pageIdx===p.pageIdx)];
+    document.getElementById("issueCount").textContent = allIssues.length;
+    document.getElementById("issueList").innerHTML = allIssues.map(issue => {
+        const sev = issue.severity||"info", type = issue.type||"contrastFail";
+        let detail = issue.message||"";
+        if (!detail) {
+            if (type==="imageBlocksText") detail=`"${issue.textName||"text"}" overlapped by "${issue.imageName||"image"}" (${issue.overlapPercent}%)`;
+            else if (type==="contrastFail") detail=`${issue.nodeName}: ratio ${issue.currentRatio}:1 (need 4.5:1)`;
+            else detail=issue.textName||issue.imageName||"element";
+        }
+        return `<div class="issue ${sev}"><div class="issue-type">${type.replace(/([A-Z])/g," $1").trim()}</div><div class="issue-detail">${detail}</div></div>`;
+    }).join("");
+
+    // Reading order
+    document.getElementById("readingOrderList").innerHTML = p.readingOrder.map((item,i) =>
+        `<div class="reading-item" draggable="true"><span class="drag-handle">&#9776;</span><span class="order-num">${i+1}</span><span class="text-preview">${escapeHtml((item.text||item.name||"").substring(0,60))}</span></div>`
+    ).join("");
+
+    // Alt text
+    document.getElementById("altTextCount").textContent = p.imageNodes.length;
+    document.getElementById("altTextList").innerHTML = p.imageNodes.map((img,i) => {
+        const s = suggestAltText(img, p.pageIdx, i);
+        return `<div class="alt-text-item"><label>${escapeHtml(img.name||`Image ${i+1}`)}</label><textarea data-node-id="${img.id}" rows="2">${escapeHtml(s.text)}</textarea><div class="source">Source: ${s.source}</div></div>`;
+    }).join("");
+}
+
+function renderContrast() {
+    document.getElementById("contrastCount").textContent = contrastIssues.length;
+    document.getElementById("contrastList").innerHTML = contrastIssues.length === 0
+        ? '<div style="text-align:center;padding:12px;color:var(--text-muted);">&#10003; All text meets WCAG AA contrast</div>'
+        : contrastIssues.map(ci => {
+            const ch = rgbToHex(ci.currentColor.red,ci.currentColor.green,ci.currentColor.blue);
+            const sh = rgbToHex(ci.suggestedColor.red,ci.suggestedColor.green,ci.suggestedColor.blue);
+            return `<div class="contrast-item"><div class="color-swatch" style="background:${ch}"></div><div class="contrast-info"><div>${escapeHtml(ci.nodeName)}</div><div class="contrast-ratio fail">${ci.currentRatio}:1</div></div><div class="color-swatch" style="background:${sh}"></div></div>`;
+        }).join("");
+}
+
+// ─── Events ─────────────────────────────────────────────────────────
+document.getElementById("runAudit").addEventListener("click", () => {
+    setStatus("Auditing document...");
+    setTimeout(() => { auditData = JSON.parse(JSON.stringify(MOCK_AUDIT)); contrastIssues = JSON.parse(JSON.stringify(MOCK_CONTRAST)); auditData.summary.wcagScore = recalcWCAGScore(); render(); }, 400);
+});
+
+document.getElementById("playBtn").addEventListener("click", () => {
+    if (!auditData) return;
+    const p = auditData.pages[currentPage];
+    const text = [`Page ${p.pageIdx+1}: ${p.pageName}.`, ...p.readingOrder.map(t=>t.text)].filter(Boolean).join(". ");
+    const rate = parseFloat(document.getElementById("speedSelect").value);
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.rate = rate;
+    document.getElementById("playBtn").disabled = true; document.getElementById("pauseBtn").disabled = false; document.getElementById("stopBtn").disabled = false;
+    document.getElementById("readerStatus").textContent = "Speaking...";
+    u.onend = () => { document.getElementById("playBtn").disabled=false; document.getElementById("pauseBtn").disabled=true; document.getElementById("stopBtn").disabled=true; document.getElementById("readerStatus").textContent="Playback complete."; };
+    window.speechSynthesis.speak(u);
+});
+document.getElementById("pauseBtn").addEventListener("click", () => { if(window.speechSynthesis.paused){window.speechSynthesis.resume();document.getElementById("readerStatus").textContent="Speaking...";}else{window.speechSynthesis.pause();document.getElementById("readerStatus").textContent="Paused.";} });
+document.getElementById("stopBtn").addEventListener("click", () => { window.speechSynthesis.cancel(); document.getElementById("playBtn").disabled=false; document.getElementById("pauseBtn").disabled=true; document.getElementById("stopBtn").disabled=true; document.getElementById("readerStatus").textContent="Stopped."; });
+
+document.getElementById("fixContrast").addEventListener("click", () => { contrastIssues=[]; renderContrast(); render(); setStatus("Fixed all contrast issues."); });
+document.getElementById("saveAllAlt").addEventListener("click", () => { setStatus(`Saved alt text for ${document.querySelectorAll("#altTextList textarea").length} image(s).`); });
+document.getElementById("applyOrder").addEventListener("click", () => { setStatus("Reading order applied to document."); });
+document.getElementById("exportCsv").addEventListener("click", () => { setStatus("CSV exported (preview mode)."); });
+document.getElementById("exportPdf").addEventListener("click", () => { setStatus("PDF exported (preview mode)."); });
+
+document.getElementById("aiToggle").addEventListener("click", function() {
+    aiEnabled = !aiEnabled; this.classList.toggle("active", aiEnabled);
+    document.getElementById("aiSettings").style.display = aiEnabled ? "" : "none";
+    document.getElementById("modeBadge").textContent = aiEnabled ? "Path B" : "Path A";
+});
+
+// Collapsible cards
+document.querySelectorAll(".card-header[data-toggle]").forEach(h => h.addEventListener("click", () => {
+    const b = document.getElementById(h.dataset.toggle + "Body");
+    if (b) { b.classList.toggle("hidden"); h.classList.toggle("collapsed"); }
+}));
+
+// Hide results on load
+document.getElementById("results").classList.add("hidden");
+</script>
+</body>
+</html>
