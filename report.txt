@@ -1,0 +1,18 @@
+Subject: Bug Fix Report
+To: User
+
+I have identified and fixed the following bugs in the accessibility-flow-auditor add-on:
+
+1. Case Sensitivity Bug in UI Data Toggles:
+   In src/index.html and preview.html, the data-toggle attributes and target div IDs for the Alt Text section had mismatched casing (data-toggle="alttext" vs id="altTextBody" and id="alttextBody"). This prevented the Alt Text section from toggling properly. I updated all instances to use the camelCase convention ("altText").
+
+2. TypeScript Compilation Error:
+   The src/sandbox/tsconfig.json was missing the 'DOM' library in its compilerOptions, causing 'tsc' to fail due to missing types like 'BlobPart', 'URL', and 'HTMLElement' referenced in the add-on SDK types. I appended 'DOM' to the lib array.
+
+3. Missing TypeScript Dependency:
+   The project relied on 'tsc' via npx without having it explicitly installed, which caused execution issues. I ran 'npm install typescript --save-dev' to lock it in package.json.
+
+The add-on now builds successfully and all UI panels can be toggled without error.
+
+Best regards,
+Jules
