@@ -639,4 +639,14 @@ addOnUISdk.ready.then(async () => {
         exportCSV();
         setStatus("CSV exported.");
     });
+    document.getElementById("emailReport").addEventListener("click", () => {
+        if (!auditData) return;
+        const s = auditData.summary;
+        const totalIssues = s.totalIssues + contrastIssues.length;
+        const score = recalcWCAGScore();
+        const subject = encodeURIComponent("A11y Flow Auditor Report");
+        const body = encodeURIComponent(`Here is the accessibility audit report:\n\nWCAG Score: ${score}/100\nTotal Pages: ${s.totalPages}\nTotal Issues: ${totalIssues}\nText Nodes: ${s.totalTextNodes}\nImages: ${s.totalImageNodes}\n\nReview the document for more details.`);
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        setStatus("Email application opened.");
+    });
 });

@@ -120,8 +120,8 @@
     </div>
 
     <div class="card">
-        <div class="card-header" data-toggle="alttext"><h2>Alt Text</h2><span class="count" id="altTextCount">0</span><span class="arrow">&#9660;</span></div>
-        <div class="card-body" id="alttextBody">
+        <div class="card-header" data-toggle="altText"><h2>Alt Text</h2><span class="count" id="altTextCount">0</span><span class="arrow">&#9660;</span></div>
+        <div class="card-body" id="altTextBody">
             <div class="alt-text-list" id="altTextList"></div>
             <div style="margin-top:8px;"><button class="btn btn-success btn-sm" id="saveAllAlt">Save All Alt Text</button></div>
         </div>
@@ -141,6 +141,7 @@
             <div class="actions">
                 <button class="btn btn-secondary btn-sm" id="exportPdf">Export PDF</button>
                 <button class="btn btn-secondary btn-sm" id="exportCsv">Export CSV</button>
+                <button class="btn btn-secondary btn-sm" id="emailReport">Email Report</button>
             </div>
         </div>
     </div>
@@ -339,6 +340,16 @@ document.getElementById("saveAllAlt").addEventListener("click", () => { setStatu
 document.getElementById("applyOrder").addEventListener("click", () => { setStatus("Reading order applied to document."); });
 document.getElementById("exportCsv").addEventListener("click", () => { setStatus("CSV exported (preview mode)."); });
 document.getElementById("exportPdf").addEventListener("click", () => { setStatus("PDF exported (preview mode)."); });
+document.getElementById("emailReport").addEventListener("click", () => {
+    if (!auditData) return;
+    const s = auditData.summary;
+    const totalIssues = s.totalIssues + contrastIssues.length;
+    const score = recalcWCAGScore();
+    const subject = encodeURIComponent("A11y Flow Auditor Report");
+    const body = encodeURIComponent(`Here is the accessibility audit report:\n\nWCAG Score: ${score}/100\nTotal Pages: ${s.totalPages}\nTotal Issues: ${totalIssues}\nText Nodes: ${s.totalTextNodes}\nImages: ${s.totalImageNodes}\n\nReview the document for more details.`);
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    setStatus("Email application opened.");
+});
 
 document.getElementById("aiToggle").addEventListener("click", function() {
     aiEnabled = !aiEnabled; this.classList.toggle("active", aiEnabled);
