@@ -141,6 +141,7 @@
             <div class="actions">
                 <button class="btn btn-secondary btn-sm" id="exportPdf">Export PDF</button>
                 <button class="btn btn-secondary btn-sm" id="exportCsv">Export CSV</button>
+                <button class="btn btn-secondary btn-sm" id="emailReport">Email Report</button>
             </div>
         </div>
     </div>
@@ -339,6 +340,7 @@ document.getElementById("saveAllAlt").addEventListener("click", () => { setStatu
 document.getElementById("applyOrder").addEventListener("click", () => { setStatus("Reading order applied to document."); });
 document.getElementById("exportCsv").addEventListener("click", () => { setStatus("CSV exported (preview mode)."); });
 document.getElementById("exportPdf").addEventListener("click", () => { setStatus("PDF exported (preview mode)."); });
+document.getElementById("emailReport").addEventListener("click", () => { setStatus("Report emailed (preview mode)."); });
 
 document.getElementById("aiToggle").addEventListener("click", function() {
     aiEnabled = !aiEnabled; this.classList.toggle("active", aiEnabled);

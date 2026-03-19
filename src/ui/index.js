@@ -639,4 +639,11 @@ addOnUISdk.ready.then(async () => {
         exportCSV();
         setStatus("CSV exported.");
     });
+    document.getElementById("emailReport").addEventListener("click", () => {
+        if (!auditData) return;
+        const score = recalcWCAGScore();
+        const body = `Accessibility Audit Report\n\nWCAG Score: ${score}/100\nTotal Issues: ${auditData.summary.totalIssues + contrastIssues.length}\nTotal Pages: ${auditData.summary.totalPages}\n\nPlease run the add-on to export detailed CSV or PDF reports.`;
+        window.open(`mailto:?subject=Accessibility Audit Report&body=${encodeURIComponent(body)}`);
+        setStatus("Email client opened.");
+    });
 });
