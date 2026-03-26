@@ -634,9 +634,56 @@ addOnUISdk.ready.then(async () => {
     });
 
     // Export
+    function exportEmail() {
+        if (!auditData) return;
+
+        const score = recalcWCAGScore();
+        const totalIssues = auditData.summary.totalIssues + contrastIssues.length;
+
+        let body = `WCAG 2.2 Accessibility Audit Report\n\n`;
+        body += `WCAG Score: ${score}/100\n`;
+        body += `Total Pages: ${auditData.summary.totalPages}\n`;
+        body += `Total Issues: ${totalIssues}\n`;
+        body += `Text Elements: ${auditData.summary.totalTextNodes}\n`;
+        body += `Images: ${auditData.summary.totalImageNodes} (${auditData.summary.imagesWithAlt || 0} with alt text)\n\n`;
+
+        for (const page of auditData.pages) {
+            body += `--- ${page.pageName} ---\n`;
+            if (page.traps.length === 0) {
+                body += `No accessibility traps found.\n`;
+            } else {
+                for (const trap of page.traps) {
+                    const detail = trap.message || `${trap.type}: ${trap.textName || ""} / ${trap.imageName || ""}`;
+                    body += `[${trap.severity || "info"}] ${detail}\n`;
+                }
+            }
+            body += `\n`;
+        }
+
+        if (contrastIssues.length > 0) {
+            body += `--- Contrast Issues ---\n`;
+            for (const ci of contrastIssues) {
+                body += `${ci.nodeName}: ratio ${ci.currentRatio}:1 (need 4.5:1)\n`;
+            }
+        }
+
+        const subject = encodeURIComponent("Accessibility Audit Report");
+        const mailtoLink = `mailto:?subject=${subject}&body=${encodeURIComponent(body)}`;
+
+        // Create an invisible anchor to trigger the mailto link
+        const a = document.createElement("a");
+        a.href = mailtoLink;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        setStatus("Email client opened.");
+    }
+
     document.getElementById("exportPdf").addEventListener("click", exportPDF);
     document.getElementById("exportCsv").addEventListener("click", () => {
         exportCSV();
         setStatus("CSV exported.");
     });
+    document.getElementById("exportEmail").addEventListener("click", exportEmail);
 });
