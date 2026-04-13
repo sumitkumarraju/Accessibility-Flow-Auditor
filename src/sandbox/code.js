@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // In Adobe Express Document SDK, ItemList uses insertAfter for reordering
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
