@@ -446,7 +446,9 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // Using insertAfter per Adobe Express Document SDK constraints
+                    // (collection objects do not support moveAfter like Figma does)
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
