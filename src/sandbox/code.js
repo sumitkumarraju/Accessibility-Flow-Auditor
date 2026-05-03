@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // ItemList/RestrictedItemList in Adobe Express Document SDK do not support moveAfter
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
