@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // Note: Adobe Express Document SDK uses insertAfter for RestrictedItemList (unlike Figma's moveAfter)
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
