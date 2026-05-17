@@ -446,7 +446,7 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    children.insertAfter(node, prevNode); // Use insertAfter in Adobe Express, not moveAfter as in Figma
                 } catch (_) {}
             }
             prevNode = node;
