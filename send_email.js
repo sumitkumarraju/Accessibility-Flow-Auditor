@@ -1,0 +1,12 @@
+console.log("Mock Email Report:");
+console.log("To: user@example.com");
+console.log("Subject: Bug fix report for accessibility auditor addon");
+console.log("");
+console.log("Hi there,");
+console.log("");
+console.log("I found a bug in the code that tries to reorder layers:");
+console.log("The method `children.moveAfter(node, prevNode)` was being called, but the Adobe Express Document SDK does not support this method. This method is from the Figma API.");
+console.log("I replaced it with `children.insertAfter(node, prevNode)` to fix this bug so layer reordering will work correctly in Adobe Express.");
+console.log("");
+console.log("Best regards,");
+console.log("Jules");
