@@ -1,0 +1,3 @@
+console.log("Subject: Bug Fix Report: Accessibility Flow Auditor\n");
+console.log("Bug Found: In `src/sandbox/code.js`, the `reorderNodes` function was using `children.moveAfter(node, prevNode)` to reorder layers. The Adobe Express Document SDK uses `insertAfter` for collection objects like `ItemList`, not `moveAfter` (which is a Figma-specific method).\n");
+console.log("Fix Applied: Replaced `children.moveAfter(node, prevNode);` with `children.insertAfter(node, prevNode);` in the `reorderNodes` function in `src/sandbox/code.js`. An inline comment was added to clarify the environment context for code reviewers.");
