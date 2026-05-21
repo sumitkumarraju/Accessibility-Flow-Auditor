@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // Adobe Express Document SDK uses `insertAfter` for ItemList collections, not `moveAfter` (which is Figma-specific)
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
