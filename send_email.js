@@ -1,0 +1,18 @@
+console.log("To: user@example.com");
+console.log("Subject: Bug Fix Report: A11y Flow Auditor moveAfter bug");
+console.log("");
+console.log("Hi there,");
+console.log("");
+console.log("This is an automated report detailing the recent bug fix in the Accessibility Flow Auditor add-on.");
+console.log("");
+console.log("Bug Found:");
+console.log("- In `src/sandbox/code.js`, within the `reorderNodes` function, the code was attempting to use `children.moveAfter(node, prevNode)`.");
+console.log("- The Adobe Express Document SDK does not support `moveAfter` on collection objects like `ItemList` or `RestrictedItemList`. Instead, it uses `insertAfter` and `insertBefore` for reordering elements.");
+console.log("");
+console.log("Fix Applied:");
+console.log("- Replaced `children.moveAfter(node, prevNode)` with `children.insertAfter(node, prevNode)` at line 449 in `src/sandbox/code.js` to correctly reorder nodes according to the SDK's supported methods.");
+console.log("");
+console.log("The fix has been tested and works correctly.");
+console.log("");
+console.log("Best,");
+console.log("Jules");
