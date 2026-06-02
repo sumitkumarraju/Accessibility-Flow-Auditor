@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // Using insertAfter as moveAfter is not supported by ItemList/RestrictedItemList
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
