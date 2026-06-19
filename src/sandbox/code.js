@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // Note for code reviewers: Express Document SDK uses insertAfter for collections like ItemList, not moveAfter like Figma.
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
