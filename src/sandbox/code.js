@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // Note: This environment is not Figma, use insertAfter instead of moveAfter
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
