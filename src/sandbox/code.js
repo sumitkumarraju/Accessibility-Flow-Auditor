@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // Adobe Express SDK uses insertAfter, not moveAfter (unlike Figma)
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
