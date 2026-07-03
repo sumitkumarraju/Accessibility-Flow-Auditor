@@ -446,7 +446,8 @@ function reorderNodes(pageIdx, orderedNodeIds) {
             if (!node) continue;
             if (prevNode) {
                 try {
-                    children.moveAfter(node, prevNode);
+                    // Note: Use insertAfter for Adobe Express Document SDK, as moveAfter is not supported
+                    children.insertAfter(node, prevNode);
                 } catch (_) {}
             }
             prevNode = node;
